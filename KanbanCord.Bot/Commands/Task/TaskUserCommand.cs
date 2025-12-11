@@ -6,13 +6,14 @@ using DSharpPlus.Entities;
 using KanbanCord.Bot.Extensions;
 using KanbanCord.Bot.Helpers;
 using KanbanCord.Core.Models;
+using KanbanCord.Core.Resources;
 
 namespace KanbanCord.Bot.Commands.Task;
 
 partial class TaskCommandGroup
 {
     [Command("user")]
-    [Description("Displays all the tasks assigned to a specified user.")]
+    [Description("Exibe todas as tarefas atribuídas a um usuário especificado.")]
     [RequirePermissions(userPermissions: [], botPermissions: [])]
     public async ValueTask TaskUserCommand(SlashCommandContext context, DiscordUser user)
     {
@@ -20,17 +21,17 @@ partial class TaskCommandGroup
         
         var embed = new DiscordEmbedBuilder()
             .WithDefaultColor()
-            .WithAuthor("KanbanCord Board")
-            .WithDescription($"Tasks assigned to {user.Mention}");
+            .WithAuthor(Strings.TaskUserAuthor)
+            .WithDescription(string.Format(Strings.TaskUserDescription, user.Mention));
         
         var backlogString = await boardItems.GetBoardTaskString(context.Client, BoardStatus.Backlog, user.Id);
-        embed.AddField("Backlog", backlogString);
+        embed.AddField(Strings.BoardFieldBacklog, backlogString);
         
         var inProgressString = await boardItems.GetBoardTaskString(context.Client, BoardStatus.InProgress, user.Id);
-        embed.AddField("In Progress", inProgressString);
+        embed.AddField(Strings.BoardFieldInProgress, inProgressString);
         
         var compltedString = await boardItems.GetBoardTaskString(context.Client, BoardStatus.Completed, user.Id);
-        embed.AddField("Completed", compltedString);
+        embed.AddField(Strings.BoardFieldCompleted, compltedString);
 
         await context.RespondAsync(embed);
     }

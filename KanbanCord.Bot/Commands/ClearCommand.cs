@@ -7,6 +7,7 @@ using DSharpPlus.Interactivity.Extensions;
 using KanbanCord.Bot.Extensions;
 using KanbanCord.Core.Interfaces;
 using KanbanCord.Core.Models;
+using KanbanCord.Core.Resources;
 
 namespace KanbanCord.Bot.Commands;
 
@@ -21,16 +22,16 @@ public class ClearCommand
     
     
     [Command("clear")]
-    [Description("Clear the kanban board completely, this will archive all current tasks.")]
+    [Description("Limpa o quadro kanban completamente, isso arquivará todas as tarefas atuais.")]
     [RequirePermissions(userPermissions: [DiscordPermission.ManageMessages], botPermissions: [])]
     public async ValueTask ExecuteAsync(SlashCommandContext context)
     {
-        var clearButton = new DiscordButtonComponent(DiscordButtonStyle.Danger, Guid.NewGuid().ToString(), "Clear");
+        var clearButton = new DiscordButtonComponent(DiscordButtonStyle.Danger, Guid.NewGuid().ToString(), Strings.ClearButton);
         
         var embed = new DiscordEmbedBuilder()
             .WithDefaultColor()
-            .WithAuthor("Clear Board")
-            .WithDescription("Are you sure you want to clear the board?");
+            .WithAuthor(Strings.ClearAuthor)
+            .WithDescription(Strings.ClearConfirm);
         
         var responseMessage = new DiscordMessageBuilder()
             .AddEmbed(embed)
@@ -57,7 +58,7 @@ public class ClearCommand
                 
                 var deletedEmbed = new DiscordEmbedBuilder()
                     .WithDefaultColor()
-                    .WithDescription("The board has been cleared.");
+                    .WithDescription(Strings.ClearSuccess);
             
                 await response.Result.Interaction.CreateResponseAsync(
                     DiscordInteractionResponseType.UpdateMessage,

@@ -6,6 +6,7 @@ using DSharpPlus.Entities;
 using KanbanCord.Bot.Providers;
 using KanbanCord.Bot.Extensions;
 using KanbanCord.Core.Models;
+using KanbanCord.Core.Resources;
 using MongoDB.Bson;
 
 namespace KanbanCord.Bot.Commands.Task;
@@ -13,10 +14,10 @@ namespace KanbanCord.Bot.Commands.Task;
 partial class TaskCommandGroup
 {
     [Command("priority")]
-    [Description("Set a priority for a task.")]
+    [Description("Define uma prioridade para uma tarefa.")]
     public async ValueTask TaskPriorityCommand(
         SlashCommandContext context,
-        [Description("Search for the task to select")] [SlashAutoCompleteProvider<AllTaskItemsAutoCompleteProvider>] string task,
+        [Description("Pesquise pela tarefa para selecionar")] [SlashAutoCompleteProvider<AllTaskItemsAutoCompleteProvider>] string task,
         [SlashChoiceProvider<PriorityChoiceProvider>] int priority)
     {
         var taskItem = await _taskItemRepository.GetTaskItemByObjectIdOrDefaultAsync(new ObjectId(task));
@@ -26,7 +27,7 @@ partial class TaskCommandGroup
         
         if (taskItem is null)
         {
-            embed.WithDescription("The selected task was not found, please try again.");
+            embed.WithDescription(Strings.TaskNotFound);
             
             await context.RespondAsync(embed);
             return;
@@ -37,7 +38,7 @@ partial class TaskCommandGroup
             var notFoundEmbed = new DiscordEmbedBuilder()
                 .WithDefaultColor()
                 .WithDescription(
-                    $"The selected task already has the priority **{((Priority)priority).ToString()}**.");
+                    string.Format(Strings.TaskPriorityAlreadySet, ((Priority)priority).ToLocalizedString()));
             
             await context.RespondAsync(notFoundEmbed);
             return;
@@ -51,7 +52,7 @@ partial class TaskCommandGroup
         await _taskItemRepository.UpdateTaskItemAsync(taskItem);
         
         embed.WithDescription(
-                $"The priority for task \"{taskItem.Title}\" has been updated from **{fromPriority.ToString()}** to **{((Priority)priority).ToString()}**.");
+                string.Format(Strings.TaskPrioritySuccess, taskItem.Title, fromPriority.ToLocalizedString(), ((Priority)priority).ToLocalizedString()));
         
         await context.RespondAsync(embed);
     }

@@ -25,7 +25,7 @@ class Program
         
         var discordClient = serviceProvider.GetRequiredService<DiscordClient>();
 
-        DiscordActivity status = new("out for work", DiscordActivityType.Watching);
+        DiscordActivity status = new(Core.Resources.Strings.BotStatusWatching, DiscordActivityType.Watching);
         
         discordClient.Logger.LogInformation($"Application Version: {EnvironmentHelpers.GetApplicationVersion()}");
         

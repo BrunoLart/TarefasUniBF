@@ -6,6 +6,7 @@ using DSharpPlus.Entities;
 using DSharpPlus.Interactivity.Extensions;
 using KanbanCord.Bot.Providers;
 using KanbanCord.Bot.Extensions;
+using KanbanCord.Core.Resources;
 using MongoDB.Bson;
 
 namespace KanbanCord.Bot.Commands.Task;
@@ -13,8 +14,8 @@ namespace KanbanCord.Bot.Commands.Task;
 partial class TaskCommandGroup
 {
     [Command("delete")]
-    [Description("Delete a task completely, this will skip the archive and never be accessible again.")]
-    public async ValueTask TaskDeleteCommand(SlashCommandContext context, [Description("Search for the task to select")] [SlashAutoCompleteProvider<AllTaskItemsAutoCompleteProvider>] string task)
+    [Description("Exclui uma tarefa completamente, isso ignorará o arquivo e nunca mais será acessível.")]
+    public async ValueTask TaskDeleteCommand(SlashCommandContext context, [Description("Pesquise pela tarefa para selecionar")] [SlashAutoCompleteProvider<AllTaskItemsAutoCompleteProvider>] string task)
     {
         var taskItem = await _taskItemRepository.GetTaskItemByObjectIdOrDefaultAsync(new ObjectId(task));
 
@@ -23,22 +24,22 @@ partial class TaskCommandGroup
         
         if (taskItem is null)
         {
-            embed.WithDescription("The selected task was not found, please try again.");
+            embed.WithDescription(Strings.TaskNotFound);
             
             await context.RespondAsync(embed);
             return;
         }
         
-        var deleteButton = new DiscordButtonComponent(DiscordButtonStyle.Danger, Guid.NewGuid().ToString(), "Delete");
+        var deleteButton = new DiscordButtonComponent(DiscordButtonStyle.Danger, Guid.NewGuid().ToString(), Strings.TaskDeleteButton);
         
         var author = await context.Client.GetUserAsync(taskItem.AuthorId);
 
         embed
-            .WithAuthor("Delete Task")
-            .WithDescription("Are you sure you want to delete this task?")
-            .AddField("Title:", taskItem.Title)
-            .AddField("Description:", taskItem.Description)
-            .AddField("Author:", author.Mention);
+            .WithAuthor(Strings.TaskDeleteAuthor)
+            .WithDescription(Strings.TaskDeleteConfirm)
+            .AddField(Strings.TaskDeleteTitleLabel, taskItem.Title)
+            .AddField(Strings.TaskDeleteDescriptionLabel, taskItem.Description)
+            .AddField(Strings.TaskDeleteAuthorLabel, author.Mention);
         
         var responseMessage = new DiscordMessageBuilder()
             .AddEmbed(embed)
@@ -58,7 +59,7 @@ partial class TaskCommandGroup
             
                 var deletedEmbed = new DiscordEmbedBuilder()
                     .WithDefaultColor()
-                    .WithDescription($"The task \"{taskItem.Title}\" has been deleted.");
+                    .WithDescription(string.Format(Strings.TaskDeleteSuccess, taskItem.Title));
             
                 await response.Result.Interaction.CreateResponseAsync(
                     DiscordInteractionResponseType.UpdateMessage,

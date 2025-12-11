@@ -7,6 +7,7 @@ using KanbanCord.Bot.Helpers;
 using KanbanCord.Core.Constants;
 using KanbanCord.Core.Interfaces;
 using KanbanCord.Core.Models;
+using KanbanCord.Core.Resources;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 
@@ -48,7 +49,7 @@ public class ComponentInteractionCreatedEventHandler  :IEventHandler<ComponentIn
         if (!hasChanged)
         {
             var followupMessage = new DiscordInteractionResponseBuilder()
-                .WithContent("Board already up to date.")
+                .WithContent(Strings.BoardAlreadyUpToDate)
                 .AsEphemeral();
             
             await eventArgs.Interaction.CreateResponseAsync(DiscordInteractionResponseType.ChannelMessageWithSource, followupMessage);
@@ -58,7 +59,7 @@ public class ComponentInteractionCreatedEventHandler  :IEventHandler<ComponentIn
         var refreshButton = new DiscordButtonComponent(
             DiscordButtonStyle.Secondary,
             "refresh",
-            "Refresh",
+            Strings.ButtonRefresh,
             false,
             new DiscordComponentEmoji(
                 DiscordEmoji.FromName(sender, ":arrows_counterclockwise:"))
@@ -81,8 +82,7 @@ public class ComponentInteractionCreatedEventHandler  :IEventHandler<ComponentIn
         {
             var embed = new DiscordEmbedBuilder()
                 .WithDefaultColor()
-                .WithDescription(
-                    "The selected task was not found, please try again.");
+                .WithDescription(Strings.TaskNotFound);
             
             await eventArgs.Interaction.CreateResponseAsync(
                 DiscordInteractionResponseType.ChannelMessageWithSource,
@@ -94,11 +94,11 @@ public class ComponentInteractionCreatedEventHandler  :IEventHandler<ComponentIn
         
         var modal = new DiscordInteractionResponseBuilder()
             .WithCustomId(Guid.NewGuid().ToString())
-            .WithTitle("Add a comment to a task")
+            .WithTitle(Strings.TaskCommentModalTitle)
             .AddComponents(new DiscordTextInputComponent(
-                "Comment:",
+                Strings.TaskCommentLabel,
                 "commentField",
-                "Put your comment here",
+                Strings.TaskCommentPlaceholder,
                 max_length: Limits.TaskCommentMaxLength,
                 min_length: Limits.TaskCommentMinLength,
                 style: DiscordTextInputStyle.Paragraph));
@@ -126,7 +126,7 @@ public class ComponentInteractionCreatedEventHandler  :IEventHandler<ComponentIn
             var embed = new DiscordEmbedBuilder()
                 .WithDefaultColor()
                 .WithDescription(
-                    $"A comment has been added to task \"{taskItem.Title}\". View it using {commands.GetMention(["task", "view"])}.");
+                    string.Format(Strings.TaskCommentSuccess, taskItem.Title, commands.GetMention(["task", "view"])));
             
             await response.Result.Interaction.CreateResponseAsync(
                 DiscordInteractionResponseType.ChannelMessageWithSource,

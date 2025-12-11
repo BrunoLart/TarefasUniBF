@@ -10,6 +10,7 @@ using DSharpPlus.Interactivity;
 using KanbanCord.Bot.Providers;
 using KanbanCord.Bot.Extensions;
 using KanbanCord.Core.Models;
+using KanbanCord.Core.Resources;
 using MongoDB.Bson;
 
 namespace KanbanCord.Bot.Commands.Task;
@@ -17,9 +18,9 @@ namespace KanbanCord.Bot.Commands.Task;
 partial class TaskCommandGroup
 {
     [Command("view")]
-    [Description("View a tasks details such as description, author and comments.")]
+    [Description("Visualiza os detalhes de uma tarefa, como descrição, autor e comentários.")]
     [RequirePermissions(userPermissions: [], botPermissions: [])]
-    public async ValueTask TaskViewCommand(SlashCommandContext context, [Description("Search for the task to select")] [SlashAutoCompleteProvider<AllTaskItemsAutoCompleteProvider>] string task)
+    public async ValueTask TaskViewCommand(SlashCommandContext context, [Description("Pesquise pela tarefa para selecionar")] [SlashAutoCompleteProvider<AllTaskItemsAutoCompleteProvider>] string task)
     {
         var taskItem = await _taskItemRepository.GetTaskItemByObjectIdOrDefaultAsync(new ObjectId(task));
 
@@ -28,7 +29,7 @@ partial class TaskCommandGroup
         
         if (taskItem is null)
         {
-            embed.WithDescription("The selected task was not found, please try again.");
+            embed.WithDescription(Strings.TaskNotFound);
             
             await context.RespondAsync(embed);
             return;
@@ -42,26 +43,26 @@ partial class TaskCommandGroup
 
         var priorityString = taskItem.Priority switch
         {
-            Priority.Low => ":yellow_circle: Low",
-            Priority.High => ":red_circle: High",
-            _ => ":orange_circle: Medium"
+            Priority.Low => ":yellow_circle: Baixa",
+            Priority.High => ":red_circle: Alta",
+            _ => ":orange_circle: Média"
         };
         
         embed
             .WithAuthor(author.Username, iconUrl: author.AvatarUrl)
-            .AddField("Title:", taskItem.Title)
-            .AddField("Description:", taskItem.Description)
-            .AddField("Author:", author.Mention)
-            .AddField("Assigned To:", assignee is not null ? assignee.Mention : "None")
-            .AddField("Current Column:", taskItem.Status.ToFormattedString())
-            .AddField("Priority:", priorityString)
-            .AddField("Created At:", Formatter.Timestamp(taskItem.CreatedAt, TimestampFormat.LongDateTime))
-            .AddField("Last Updated At:", Formatter.Timestamp(taskItem.LastUpdatedAt, TimestampFormat.LongDateTime));
+            .AddField(Strings.TaskViewTitleLabel, taskItem.Title)
+            .AddField(Strings.TaskViewDescriptionLabel, taskItem.Description)
+            .AddField(Strings.TaskViewAuthorLabel, author.Mention)
+            .AddField(Strings.TaskViewAssignedToLabel, assignee is not null ? assignee.Mention : Strings.TaskViewAssignedToNone)
+            .AddField(Strings.TaskViewCurrentColumnLabel, taskItem.Status.ToFormattedString())
+            .AddField(Strings.TaskViewPriorityLabel, priorityString)
+            .AddField(Strings.TaskViewCreatedAtLabel, Formatter.Timestamp(taskItem.CreatedAt, TimestampFormat.LongDateTime))
+            .AddField(Strings.TaskViewLastUpdatedAtLabel, Formatter.Timestamp(taskItem.LastUpdatedAt, TimestampFormat.LongDateTime));
         
         var addCommentButton = new DiscordButtonComponent(
             DiscordButtonStyle.Secondary,
             $"{taskItem.Id.ToString()}.add-comment",
-            "Add Comment",
+            Strings.TaskViewAddCommentButton,
             false,
             new DiscordComponentEmoji(DiscordEmoji.FromName(context.Client, ":speech_balloon:")));
         
@@ -75,7 +76,7 @@ partial class TaskCommandGroup
             return;
         }
 
-        embed.WithFooter("View comments on the following pages");
+        embed.WithFooter(Strings.TaskViewCommentsFooter);
         
         List<Page> pages = [new() { Embed = embed }];
 
@@ -87,7 +88,7 @@ partial class TaskCommandGroup
                 .WithDefaultColor()
                 .WithAuthor(commenter.Username, iconUrl: commenter.AvatarUrl)
                 .WithDescription(comment.Text)
-                .AddField("Comment Added:", Formatter.Timestamp(comment.CreatedAt, TimestampFormat.LongDateTime));
+                .AddField(Strings.TaskViewCommentAddedLabel, Formatter.Timestamp(comment.CreatedAt, TimestampFormat.LongDateTime));
             
             pages.Add(new Page { Embed = commentEmbed });
         }

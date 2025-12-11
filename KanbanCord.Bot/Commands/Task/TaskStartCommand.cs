@@ -7,6 +7,7 @@ using KanbanCord.Bot.Providers;
 using KanbanCord.Bot.Extensions;
 using KanbanCord.Bot.Helpers;
 using KanbanCord.Core.Models;
+using KanbanCord.Core.Resources;
 using MongoDB.Bson;
 
 namespace KanbanCord.Bot.Commands.Task;
@@ -14,8 +15,8 @@ namespace KanbanCord.Bot.Commands.Task;
 partial class TaskCommandGroup
 {
     [Command("start")]
-    [Description("Start a task and have it moved from Backlog to the In-Progress column.")]
-    public async ValueTask TaskStartCommand(SlashCommandContext context, [Description("Search for the task to select")] [SlashAutoCompleteProvider<BacklogTaskItemsAutoCompleteProvider>] string task)
+    [Description("Inicia uma tarefa e a move do Backlog para a coluna Em Progresso.")]
+    public async ValueTask TaskStartCommand(SlashCommandContext context, [Description("Pesquise pela tarefa para selecionar")] [SlashAutoCompleteProvider<BacklogTaskItemsAutoCompleteProvider>] string task)
     {
         var taskItem = await _taskItemRepository.GetTaskItemByObjectIdOrDefaultAsync(new ObjectId(task));
 
@@ -24,7 +25,7 @@ partial class TaskCommandGroup
         
         if (taskItem is null)
         {
-            embed.WithDescription("The selected task was not found, please try again.");
+            embed.WithDescription(Strings.TaskNotFound);
             
             await context.RespondAsync(embed);
             return;
@@ -38,7 +39,7 @@ partial class TaskCommandGroup
         var commands = await context.Client.GetGlobalApplicationCommandsAsync();
         
         embed.WithDescription(
-                $"The task \"{taskItem.Title}\" has been started and moved to the **In Progress** column. View it using {commands.GetMention(["board"])}.");
+                string.Format(Strings.TaskStartSuccess, taskItem.Title, commands.GetMention(["board"])));
         
         await context.RespondAsync(embed);
     }

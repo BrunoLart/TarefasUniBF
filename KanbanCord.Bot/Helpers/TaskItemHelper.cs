@@ -1,6 +1,7 @@
 using DSharpPlus;
 using DSharpPlus.Entities;
 using KanbanCord.Core.Models;
+using KanbanCord.Core.Resources;
 
 namespace KanbanCord.Bot.Helpers;
 
@@ -18,7 +19,7 @@ public static class TaskItemHelper
             {
                 var user = await client.GetUserAsync(boardItem.AuthorId);
             
-                taskStrings.Add($"{id} - \"{boardItem.Title}\" added by: {user.Username}");
+                taskStrings.Add($"{id} - \"{boardItem.Title}\" {Strings.TaskHelperAddedBy} {user.Username}");
             }
             
             id++;

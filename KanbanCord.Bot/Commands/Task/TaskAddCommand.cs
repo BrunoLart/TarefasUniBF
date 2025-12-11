@@ -7,6 +7,7 @@ using KanbanCord.Bot.Extensions;
 using KanbanCord.Bot.Helpers;
 using KanbanCord.Core.Constants;
 using KanbanCord.Core.Models;
+using KanbanCord.Core.Resources;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace KanbanCord.Bot.Commands.Task;
@@ -14,21 +15,21 @@ namespace KanbanCord.Bot.Commands.Task;
 partial class TaskCommandGroup
 {
     [Command("add")]
-    [Description("Add a task to the backlog")]
+    [Description("Adiciona uma tarefa ao backlog")]
     public async ValueTask TaskAddCommand(SlashCommandContext context)
     {
         var modal = new DiscordInteractionResponseBuilder()
             .WithCustomId(Guid.NewGuid().ToString())
-            .WithTitle("Add a new Task")
+            .WithTitle(Strings.TaskAddModalTitle)
             .AddComponents(new DiscordTextInputComponent(
-                "Title:",
+                Strings.TaskAddTitleLabel,
                 "titleField",
-                "Title of the task",
+                Strings.TaskAddTitlePlaceholder,
                 max_length: Limits.TaskTitleMaxLength))
             .AddComponents(new DiscordTextInputComponent(
-                "Description:",
+                Strings.TaskAddDescriptionLabel,
                 "descriptionField",
-                "Description of the task",
+                Strings.TaskAddDescriptionPlaceholder,
                 max_length: Limits.TaskDescriptionMaxLength,
                 style: DiscordTextInputStyle.Paragraph));
         
@@ -57,7 +58,7 @@ partial class TaskCommandGroup
             var embed = new DiscordEmbedBuilder()
                 .WithDefaultColor()
                 .WithDescription(
-                    $"The task \"{newTask.Title}\" has been added to the backlog. View it using {commands.GetMention(["board"])}.");
+                    string.Format(Strings.TaskAddSuccess, newTask.Title, commands.GetMention(["board"])));
             
             await response.Result.Interaction.CreateResponseAsync(
                 DiscordInteractionResponseType.ChannelMessageWithSource,

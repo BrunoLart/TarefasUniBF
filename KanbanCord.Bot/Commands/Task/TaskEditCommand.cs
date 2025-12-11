@@ -8,6 +8,7 @@ using KanbanCord.Bot.Providers;
 using KanbanCord.Bot.Extensions;
 using KanbanCord.Bot.Helpers;
 using KanbanCord.Core.Constants;
+using KanbanCord.Core.Resources;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 
@@ -16,8 +17,8 @@ namespace KanbanCord.Bot.Commands.Task;
 partial class TaskCommandGroup
 {
     [Command("edit")]
-    [Description("Edit a task title and or description.")]
-    public async ValueTask TaskEditCommand(SlashCommandContext context, [Description("Search for the task to select")] [SlashAutoCompleteProvider<AllTaskItemsAutoCompleteProvider>] string task)
+    [Description("Edita o título e/ou descrição de uma tarefa.")]
+    public async ValueTask TaskEditCommand(SlashCommandContext context, [Description("Pesquise pela tarefa para selecionar")] [SlashAutoCompleteProvider<AllTaskItemsAutoCompleteProvider>] string task)
     {
         var taskItem = await _taskItemRepository.GetTaskItemByObjectIdOrDefaultAsync(new ObjectId(task));
 
@@ -26,7 +27,7 @@ partial class TaskCommandGroup
         
         if (taskItem is null)
         {
-            embed.WithDescription("The selected task was not found, please try again.");
+            embed.WithDescription(Strings.TaskNotFound);
             
             await context.RespondAsync(embed);
             return;
@@ -36,17 +37,17 @@ partial class TaskCommandGroup
         
         var modal = new DiscordInteractionResponseBuilder()
             .WithCustomId(modalId)
-            .WithTitle("Edit a Task")
+            .WithTitle(Strings.TaskEditModalTitle)
             .AddComponents(new DiscordTextInputComponent(
-                "Title:",
+                Strings.TaskAddTitleLabel,
                 "titleField",
-                "Title of the task",
+                Strings.TaskAddTitlePlaceholder,
                 taskItem.Title,
                 max_length: Limits.TaskTitleMaxLength))
             .AddComponents(new DiscordTextInputComponent(
-                "Description:",
+                Strings.TaskAddDescriptionLabel,
                 "descriptionField",
-                "Description of the task",
+                Strings.TaskAddDescriptionPlaceholder,
                 taskItem.Description,
                 max_length: Limits.TaskDescriptionMaxLength,
                 style: DiscordTextInputStyle.Paragraph));
@@ -70,7 +71,7 @@ partial class TaskCommandGroup
             var commands = await context.Client.GetGlobalApplicationCommandsAsync();
             
             embed.WithDescription(
-                    $"The task \"{taskItem.Title}\" has been edited. View it using {commands.GetMention(["board"])}.");
+                    string.Format(Strings.TaskEditSuccess, taskItem.Title, commands.GetMention(["board"])));
             
             await response.Result.Interaction.CreateResponseAsync(
                 DiscordInteractionResponseType.ChannelMessageWithSource,

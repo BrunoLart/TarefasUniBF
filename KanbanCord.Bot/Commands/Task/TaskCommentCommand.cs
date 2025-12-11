@@ -9,6 +9,7 @@ using KanbanCord.Bot.Extensions;
 using KanbanCord.Bot.Helpers;
 using KanbanCord.Core.Constants;
 using KanbanCord.Core.Models;
+using KanbanCord.Core.Resources;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 
@@ -17,8 +18,8 @@ namespace KanbanCord.Bot.Commands.Task;
 partial class TaskCommandGroup
 {
     [Command("comment")]
-    [Description("Add a comment to a task")]
-    public async ValueTask TaskCommentCommand(SlashCommandContext context, [Description("Search for the task to select")] [SlashAutoCompleteProvider<AllTaskItemsAutoCompleteProvider>] string task)
+    [Description("Adiciona um comentário a uma tarefa")]
+    public async ValueTask TaskCommentCommand(SlashCommandContext context, [Description("Pesquise pela tarefa para selecionar")] [SlashAutoCompleteProvider<AllTaskItemsAutoCompleteProvider>] string task)
     {
         var taskItem = await _taskItemRepository.GetTaskItemByObjectIdOrDefaultAsync(new ObjectId(task));
 
@@ -27,7 +28,7 @@ partial class TaskCommandGroup
         
         if (taskItem is null)
         {
-            embed.WithDescription("The selected task was not found, please try again.");
+            embed.WithDescription(Strings.TaskNotFound);
             
             await context.RespondAsync(embed);
             return;
@@ -35,11 +36,11 @@ partial class TaskCommandGroup
         
         var modal = new DiscordInteractionResponseBuilder()
             .WithCustomId(Guid.NewGuid().ToString())
-            .WithTitle("Add a comment to a task")
+            .WithTitle(Strings.TaskCommentModalTitle)
             .AddComponents(new DiscordTextInputComponent(
-                "Comment:",
+                Strings.TaskCommentLabel,
                 "commentField",
-                "Put your comment here",
+                Strings.TaskCommentPlaceholder,
                 max_length: Limits.TaskCommentMaxLength,
                 min_length: Limits.TaskCommentMinLength,
                 style: DiscordTextInputStyle.Paragraph));
@@ -65,7 +66,7 @@ partial class TaskCommandGroup
             var commands = await context.Client.GetGlobalApplicationCommandsAsync();
             
             embed.WithDescription(
-                    $"A comment has been added to task \"{taskItem.Title}\". View it using {commands.GetMention(["task", "view"])}.");
+                    string.Format(Strings.TaskCommentSuccess, taskItem.Title, commands.GetMention(["task", "view"])));
             
             await response.Result.Interaction.CreateResponseAsync(
                 DiscordInteractionResponseType.ChannelMessageWithSource,

@@ -6,6 +6,7 @@ using DSharpPlus.Entities;
 using DSharpPlus.Interactivity.Extensions;
 using KanbanCord.Bot.Extensions;
 using KanbanCord.Core.Interfaces;
+using KanbanCord.Core.Resources;
 
 namespace KanbanCord.Bot.Commands;
 
@@ -20,16 +21,16 @@ public class ResetCommand
     
     
     [Command("reset")]
-    [Description("Resets the kanban board completely, this will delete all current and archived tasks.")]
+    [Description("Reseta o quadro kanban completamente, isso excluirá todas as tarefas atuais e arquivadas.")]
     [RequirePermissions(userPermissions: [DiscordPermission.ManageMessages], botPermissions: [])]
     public async ValueTask ExecuteAsync(SlashCommandContext context)
     {
-        var clearButton = new DiscordButtonComponent(DiscordButtonStyle.Danger, Guid.NewGuid().ToString(), "Reset");
+        var clearButton = new DiscordButtonComponent(DiscordButtonStyle.Danger, Guid.NewGuid().ToString(), Strings.ResetButton);
         
         var embed = new DiscordEmbedBuilder()
             .WithDefaultColor()
-            .WithAuthor("Reset Board")
-            .WithDescription("Are you sure you want to reset the board? This can not be undone!");
+            .WithAuthor(Strings.ResetAuthor)
+            .WithDescription(Strings.ResetConfirm);
         
         var responseMessage = new DiscordMessageBuilder()
             .AddEmbed(embed)
@@ -49,7 +50,7 @@ public class ResetCommand
             
                 var deletedEmbed = new DiscordEmbedBuilder()
                     .WithDefaultColor()
-                    .WithDescription("The board has been reset.");
+                    .WithDescription(Strings.ResetSuccess);
             
                 await response.Result.Interaction.CreateResponseAsync(
                     DiscordInteractionResponseType.UpdateMessage,

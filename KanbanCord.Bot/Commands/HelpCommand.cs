@@ -7,6 +7,7 @@ using DSharpPlus.Interactivity;
 using KanbanCord.Bot.Extensions;
 using KanbanCord.Bot.Helpers;
 using KanbanCord.Core.Helpers;
+using KanbanCord.Core.Resources;
 
 namespace KanbanCord.Bot.Commands;
 
@@ -15,7 +16,7 @@ public class HelpCommand
     private const string BaseInviteUrl = "https://discord.com/oauth2/authorize?client_id=";
     
     [Command("help")]
-    [Description("Displays all the commands available.")]
+    [Description("Exibe todos os comandos disponíveis.")]
     public async ValueTask ExecuteAsync(SlashCommandContext context)
     {
         var commands = await context.Client.GetGlobalApplicationCommandsAsync();
@@ -51,7 +52,7 @@ public class HelpCommand
         {
             var embedPage = new DiscordEmbedBuilder()
                 .WithDefaultColor()
-                .WithAuthor("KanbanCord Commands");
+                .WithAuthor(Strings.HelpAuthor);
             
             chunkedCommandDescriptionsArray.ToList()
                 .ForEach(commandDescription => embedPage.AddField(commandDescription.CommandMention, commandDescription.Description));
@@ -59,12 +60,12 @@ public class HelpCommand
             pages.Add(new Page(string.Empty, embedPage));
         }
 
-        List<DiscordComponent> additionalComponents = [new DiscordLinkButtonComponent(BaseInviteUrl + context.Client.CurrentUser.Id, "Invite")];
+        List<DiscordComponent> additionalComponents = [new DiscordLinkButtonComponent(BaseInviteUrl + context.Client.CurrentUser.Id, Strings.InviteButton)];
 
         var supportInvite = EnvironmentHelpers.GetSupportServerInvite();
         
         if (supportInvite is not null)
-            additionalComponents.Add(new DiscordLinkButtonComponent(supportInvite, "Support"));
+            additionalComponents.Add(new DiscordLinkButtonComponent(supportInvite, Strings.SupportButton));
         
         await context.SendBetterPaginatedMessageAsync(pages, additionalComponents, allowUsageByAnyone: true);
     }

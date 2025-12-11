@@ -6,6 +6,7 @@ using KanbanCord.Bot.Extensions;
 using KanbanCord.Bot.Helpers;
 using KanbanCord.Core.Interfaces;
 using KanbanCord.Core.Models;
+using KanbanCord.Core.Resources;
 
 namespace KanbanCord.Bot.Commands;
 
@@ -20,14 +21,14 @@ public class ArchiveCommand
     
 
     [Command("archive")]
-    [Description("Displays all the archived tasks.")]
+    [Description("Exibe todas as tarefas arquivadas.")]
     public async ValueTask ExecuteAsync(SlashCommandContext context)
     {
         var boardItems = await _repository.GetAllTaskItemsByGuildIdAsync(context.Guild!.Id);
         
         var embed = new DiscordEmbedBuilder()
             .WithDefaultColor()
-            .WithAuthor("KanbanCord Archive");
+            .WithAuthor(Strings.ArchiveAuthor);
         
         var archiveString = await boardItems.GetBoardTaskString(context.Client, BoardStatus.Archived);
         

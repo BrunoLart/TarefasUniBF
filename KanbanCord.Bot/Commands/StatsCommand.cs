@@ -5,13 +5,14 @@ using DSharpPlus.Commands.Processors.SlashCommands;
 using DSharpPlus.Entities;
 using KanbanCord.Bot.Extensions;
 using KanbanCord.Core.Helpers;
+using KanbanCord.Core.Resources;
 
 namespace KanbanCord.Bot.Commands;
 
 public class StatsCommand
 {
     [Command("stats")]
-    [Description("Displays some stats of the bot.")]
+    [Description("Exibe algumas estatísticas do bot.")]
     public async ValueTask ExecuteAsync(SlashCommandContext context)
     {
         var botVersion = EnvironmentHelpers.GetApplicationVersion();
@@ -31,11 +32,11 @@ public class StatsCommand
         var embed = new DiscordEmbedBuilder()
             .WithDefaultColor()
             .WithThumbnail(context.Client.CurrentUser.AvatarUrl)
-            .AddField("Latency:", latency == 0 ? "waiting for heartbeat..." : $"{latency} ms")
-            .AddField("Servers:", guildCount.ToString())
-            .AddField("Memory Usage:", heapMemory)
-            .AddField("Uptime:", $"{uptimeDays} days, {remainingHours} hours")
-            .AddField("Bot Version:", botVersion);
+            .AddField(Strings.StatsLatency, latency == 0 ? Strings.StatsLatencyWaiting : string.Format(Strings.StatsLatencyMs, latency))
+            .AddField(Strings.StatsServers, guildCount.ToString())
+            .AddField(Strings.StatsMemoryUsage, heapMemory)
+            .AddField(Strings.StatsUptime, string.Format(Strings.StatsUptimeDays, uptimeDays, remainingHours))
+            .AddField(Strings.StatsBotVersion, botVersion);
         
         await context.RespondAsync(embed);
     }

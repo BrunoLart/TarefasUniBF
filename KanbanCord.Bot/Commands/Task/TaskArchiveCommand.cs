@@ -7,6 +7,7 @@ using KanbanCord.Bot.Providers;
 using KanbanCord.Bot.Extensions;
 using KanbanCord.Bot.Helpers;
 using KanbanCord.Core.Models;
+using KanbanCord.Core.Resources;
 using MongoDB.Bson;
 
 namespace KanbanCord.Bot.Commands.Task;
@@ -14,8 +15,8 @@ namespace KanbanCord.Bot.Commands.Task;
 partial class TaskCommandGroup
 {
     [Command("archive")]
-    [Description("Archive a task and have it moved to the list of archived items.")]
-    public async ValueTask TaskArchiveCommand(SlashCommandContext context, [Description("Search for the task to select")] [SlashAutoCompleteProvider<AllTaskItemsAutoCompleteProvider>] string task)
+    [Description("Arquiva uma tarefa e a move para a lista de itens arquivados.")]
+    public async ValueTask TaskArchiveCommand(SlashCommandContext context, [Description("Pesquise pela tarefa para selecionar")] [SlashAutoCompleteProvider<AllTaskItemsAutoCompleteProvider>] string task)
     {
         var taskItem = await _taskItemRepository.GetTaskItemByObjectIdOrDefaultAsync(new ObjectId(task));
 
@@ -24,7 +25,7 @@ partial class TaskCommandGroup
         
         if (taskItem is null)
         {
-            embed.WithDescription("The selected task was not found, please try again.");
+            embed.WithDescription(Strings.TaskNotFound);
             
             await context.RespondAsync(embed);
             return;
@@ -40,7 +41,7 @@ partial class TaskCommandGroup
         var commands = await context.Client.GetGlobalApplicationCommandsAsync();
         
         embed.WithDescription(
-                $"The task \"{taskItem.Title}\" has been moved from **{fromColumn.ToFormattedString()}** to **{BoardStatus.Archived.ToFormattedString()}**. View it using {commands.GetMention(["archive"])}.");
+                string.Format(Strings.TaskArchiveSuccess, taskItem.Title, fromColumn.ToFormattedString(), BoardStatus.Archived.ToFormattedString(), commands.GetMention(["archive"])));
         
         await context.RespondAsync(embed);
     }

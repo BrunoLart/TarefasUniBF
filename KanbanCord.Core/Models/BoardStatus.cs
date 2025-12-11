@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+using KanbanCord.Core.Resources;
 
 namespace KanbanCord.Core.Models;
 
@@ -14,6 +14,13 @@ public static class EnumExtensions
 {
     public static string ToFormattedString(this BoardStatus status)
     {
-        return Regex.Replace(status.ToString(), "([A-Z])", " $1").Trim();
+        return status switch
+        {
+            BoardStatus.Backlog => "Backlog",
+            BoardStatus.InProgress => "Em Progresso",
+            BoardStatus.Completed => "Concluída",
+            BoardStatus.Archived => "Arquivada",
+            _ => status.ToString()
+        };
     }
 }

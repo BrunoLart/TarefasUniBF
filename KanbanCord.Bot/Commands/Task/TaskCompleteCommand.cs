@@ -7,6 +7,7 @@ using KanbanCord.Bot.Providers;
 using KanbanCord.Bot.Extensions;
 using KanbanCord.Bot.Helpers;
 using KanbanCord.Core.Models;
+using KanbanCord.Core.Resources;
 using MongoDB.Bson;
 
 namespace KanbanCord.Bot.Commands.Task;
@@ -14,8 +15,8 @@ namespace KanbanCord.Bot.Commands.Task;
 partial class TaskCommandGroup
 {
     [Command("complete")]
-    [Description("Complete a task and have it moved from In-Progress to the Completed column.")]
-    public async ValueTask TaskCompleteCommand(SlashCommandContext context, [Description("Search for the task to select")] [SlashAutoCompleteProvider<InProgressTaskItemsAutoCompleteProvider>] string task)
+    [Description("Conclui uma tarefa e a move de Em Progresso para a coluna Concluída.")]
+    public async ValueTask TaskCompleteCommand(SlashCommandContext context, [Description("Pesquise pela tarefa para selecionar")] [SlashAutoCompleteProvider<InProgressTaskItemsAutoCompleteProvider>] string task)
     {
         var taskItem = await _taskItemRepository.GetTaskItemByObjectIdOrDefaultAsync(new ObjectId(task));
 
@@ -24,7 +25,7 @@ partial class TaskCommandGroup
         
         if (taskItem is null)
         {
-            embed.WithDescription("The selected task was not found, please try again.");
+            embed.WithDescription(Strings.TaskNotFound);
             
             await context.RespondAsync(embed);
             return;
@@ -38,7 +39,7 @@ partial class TaskCommandGroup
         var commands = await context.Client.GetGlobalApplicationCommandsAsync();
         
         embed.WithDescription(
-                $"The task \"{taskItem.Title}\" has been completed and moved to the **Completed** column. View it using {commands.GetMention(["board"])}.");
+                string.Format(Strings.TaskCompleteSuccess, taskItem.Title, commands.GetMention(["board"])));
         
         await context.RespondAsync(embed);
     }

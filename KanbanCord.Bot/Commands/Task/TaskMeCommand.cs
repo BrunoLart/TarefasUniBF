@@ -8,7 +8,7 @@ namespace KanbanCord.Bot.Commands.Task;
 partial class TaskCommandGroup
 {
     [Command("me")]
-    [Description("Displays all the tasks assigned to you.")]
+    [Description("Exibe todas as tarefas atribuídas a você.")]
     [RequirePermissions(userPermissions: [], botPermissions: [])]
     public async ValueTask TaskMeCommand(SlashCommandContext context) => await TaskUserCommand(context, context.User);
 }

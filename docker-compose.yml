@@ -1,32 +1,34 @@
 version: '3.8'
 
 services:
-  kanbancord:
-    image: jazper/kanbancord:latest
-    container_name: kanbancord
+  tarefas-unibf:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tarefas-unibf
     environment:
-      - TOKEN=y0ur-v3ry-s3cr3t-d1sc0rd.b0t.t0k3n  # Ensure you set your discord bot token
+      - TOKEN=SEU_TOKEN_DO_BOT_AQUI  # Configure seu token do bot Discord aqui
       - MONGODB_CONNECTION_STRING=mongodb://mongo:27017
-      - MONGODB_DATABASE_NAME=KanbanCord  # You can change this to your preferred database name, remember to also change the mongodb environment variable MONGO_INITDB_DATABASE
+      - MONGODB_DATABASE_NAME=TarefasUniBF  # Nome do banco de dados
     depends_on:
       - mongo
     restart: always
     networks:
-      - kanbancord_network
+      - tarefas_unibf_network
 
   mongo:
     image: mongo:latest
-    container_name: mongodb
+    container_name: mongodb-tarefas-unibf
     environment:
-      - MONGO_INITDB_DATABASE=KanbanCord  # Default DB name
+      - MONGO_INITDB_DATABASE=TarefasUniBF  # Nome padrão do banco de dados
     volumes:
       - mongo_data:/data/db
     networks:
-      - kanbancord_network
+      - tarefas_unibf_network
     restart: always
 
 networks:
-  kanbancord_network:
+  tarefas_unibf_network:
     driver: bridge
 
 volumes:

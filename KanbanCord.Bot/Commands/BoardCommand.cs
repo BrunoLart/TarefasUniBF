@@ -6,6 +6,7 @@ using KanbanCord.Bot.Extensions;
 using KanbanCord.Bot.Helpers;
 using KanbanCord.Core.Interfaces;
 using KanbanCord.Core.Models;
+using KanbanCord.Core.Resources;
 
 namespace KanbanCord.Bot.Commands;
 
@@ -20,7 +21,7 @@ public class BoardCommand
     
 
     [Command("board")]
-    [Description("Displays the board and all tasks.")]
+    [Description("Exibe o quadro e todas as tarefas.")]
     public async ValueTask ExecuteAsync(SlashCommandContext context)
     {
         var boardItems = await _repository.GetAllTaskItemsByGuildIdAsync(context.Guild!.Id);
@@ -32,7 +33,7 @@ public class BoardCommand
         var refreshButton = new DiscordButtonComponent(
             DiscordButtonStyle.Secondary,
             "board-refresh",
-            "Refresh",
+            Strings.ButtonRefresh,
             false,
             new DiscordComponentEmoji(
                 DiscordEmoji.FromName(context.Client, ":arrows_counterclockwise:"))
